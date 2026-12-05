@@ -87,9 +87,17 @@ button.ghost{background:transparent;border-color:#f3efe080;color:#f3efe0}
 .error{color:var(--red);font-weight:600;font-size:.9rem;margin:6px 0 0}
 
 /* diálogos e telas sobrepostas */
-dialog{max-width:440px;width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;border:0;border-radius:16px;padding:20px;box-shadow:0 12px 40px #0005;color:#1d2a22;overscroll-behavior:contain}
+dialog{max-width:440px;width:calc(100% - 24px);max-height:calc(100% - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;border:0;border-radius:16px;padding:16px 16px 0;box-shadow:0 12px 40px #0005;color:#1d2a22;overscroll-behavior:contain}
 dialog::backdrop{background:#0a140e99}
-dialog h2{font:400 1.4rem Georgia,serif;margin:0 0 10px;color:var(--green)}
+dialog h2{font:400 1.3rem Georgia,serif;margin:0 0 8px;color:var(--green)}
+.dlg-actions{position:sticky;bottom:0;z-index:3;background:#fff;display:flex;gap:8px;justify-content:flex-end;padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px));margin-top:10px;border-top:1px solid var(--line)}
+.dlg-actions button{flex:1}
+.dlg-actions #accept-dialog{flex:2}
+.box{margin-top:10px!important;padding:10px 12px!important}
+.box .field{margin:6px 0 0!important}
+.change{margin-top:4px!important}
+#confirm-dialog .field{margin:8px 0}
+#confirm-dialog .field input{padding:10px 12px}
 dialog.sheet{max-width:640px;width:100%;height:100%;max-height:100%;margin:0 auto;border-radius:0;padding:0;background:#f7f5ee}
 .sheet-head{position:sticky;top:0;z-index:2;background:var(--green);color:#f3efe0;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;justify-content:space-between}
 .sheet-head h2{color:#f3efe0;margin:0;font-size:1.25rem}
@@ -192,7 +200,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px}
 </dialog>
 
 <!-- CONFIRMAÇÕES -->
-<dialog id="confirm-dialog"><form method="dialog" id="dialog-form" novalidate><h2 id="dialog-title">Confirmar</h2><div id="dialog-body"></div><p class="error" id="dialog-error" hidden></p><div class="actions" style="justify-content:flex-end"><button type="button" class="action secondary" id="cancel-dialog">Voltar</button><button type="submit" class="action" id="accept-dialog">Confirmar</button></div></form></dialog>
+<dialog id="confirm-dialog"><form method="dialog" id="dialog-form" novalidate><h2 id="dialog-title">Confirmar</h2><div id="dialog-body"></div><p class="error" id="dialog-error" hidden></p><div class="dlg-actions"><button type="button" class="action secondary" id="cancel-dialog">Voltar</button><button type="submit" class="action" id="accept-dialog">Confirmar</button></div></form></dialog>
 
 <script>
 (()=>{
@@ -302,12 +310,12 @@ $('finish-sale').onclick=()=>{
   const lines=PRODUCTS.filter(p=>cart[p.id]>0).map(p=>({id:p.id,name:p.name,qty:cart[p.id],price:p.price}));
   const total=r2(lines.reduce((n,x)=>n+x.qty*x.price,0));if(!total)return;
   const names=fiadoNames(r);
-  const html='<p style="margin:0 0 4px">Total: <strong style="font-size:1.3rem">'+money(total)+'</strong></p><ul class="muted" style="margin:4px 0 12px;padding-left:20px">'+lines.map(x=>'<li>'+x.qty+' × '+esc(x.name)+' — '+money(x.qty*x.price)+'</li>').join('')+'</ul>'
-   +'<div class="muted" style="margin-bottom:6px">Forma de pagamento</div><div class="chips" id="pay-chips">'+METHODS.map(([k,n],i)=>'<label class="chip"><input type="radio" name="pay" value="'+k+'"'+(i===0?' checked':'')+'><span>'+n+'</span></label>').join('')+'</div>'
-   +'<div class="box" id="cash-box"><div class="title">Dinheiro — troco</div><label class="field" style="margin:0">Valor recebido (opcional)<input id="cash-received" inputmode="decimal" type="number" min="0" step="0.01" placeholder="'+total.toFixed(2).replace('.',',')+'"></label><div class="change" id="cash-change"></div></div>'
+  const html='<div class="row" style="align-items:baseline"><span class="muted">'+lines.map(x=>x.qty+'× '+esc(x.name)).join(' · ')+'</span><strong style="font-size:1.35rem;white-space:nowrap">'+money(total)+'</strong></div>'
+   +'<div class="muted" style="margin:10px 0 6px">Forma de pagamento</div><div class="chips" id="pay-chips">'+METHODS.map(([k,n],i)=>'<label class="chip"><input type="radio" name="pay" value="'+k+'"'+(i===0?' checked':'')+'><span>'+n+'</span></label>').join('')+'</div>'
+   +'<div class="box" id="cash-box"><div class="title">Dinheiro — valor recebido (opcional)</div><label class="field" style="margin:0"><input aria-label="Valor recebido" id="cash-received" inputmode="decimal" type="number" min="0" step="0.01" placeholder="'+total.toFixed(2).replace('.',',')+'"></label><div class="change" id="cash-change"></div></div>'
    +'<div class="box" id="fiado-box"><div class="title">Fiado — quem vai pagar depois?</div>'
    +(names.length?'<div class="chips" id="fiado-chips">'+names.map(n=>'<label class="chip"><input type="radio" name="fiado-name" value="'+esc(n)+'"><span>'+esc(n)+'</span></label>').join('')+'</div>':'<p class="muted" style="margin:0">Nenhum fiado ainda hoje.</p>')
-   +'<label class="field">Cadastrar novo nome<input id="fiado-new" maxlength="50" autocomplete="off" placeholder="Nome"></label></div>';
+   +'<label class="field"><input aria-label="Novo nome" id="fiado-new" maxlength="50" autocomplete="off" placeholder="+ Cadastrar novo nome"></label></div>';
   const getPay=()=>document.querySelector('input[name="pay"]:checked').value;
   ask('Registrar venda',html,()=>{
     const payment=getPay();const entry={id:uid(),type:'sale',payment,amount:total,lines,at:new Date().toISOString()};
