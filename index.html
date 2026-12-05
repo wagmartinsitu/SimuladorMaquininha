@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f4a35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Caixa Santa Luzia">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Caixa · Novena de Santa Luzia</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d2a22;background:#f7f5ee;--green:#1f4a35;--gold:#b8892a;--line:#dfe2d6;--surface:#fff;--muted:#5d6b61;--red:#a6382a}
+*{box-sizing:border-box}
+body{margin:0;padding-bottom:32px}
+header{background:var(--green);color:#f3efe0;text-align:center;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 22px}
+header small{text-transform:uppercase;letter-spacing:.16em;color:#e9d6a6}
+h1{font:400 clamp(1.8rem,8vw,2.5rem)/1.1 Georgia,serif;margin:6px 0}
+header p{margin:6px 0 0;opacity:.85}
+.wrap{max-width:640px;margin:auto;padding:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #182d2010}
+.panel h2{font:400 1.35rem Georgia,serif;color:var(--green);margin:0 0 12px}
+h3{font:600 1rem system-ui;color:var(--green);margin:6px 0 2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.muted{color:var(--muted);font-size:.92rem}
+.big{font-size:1.45rem;font-weight:750;font-variant-numeric:tabular-nums}
+.field{display:grid;gap:6px;margin:12px 0}
+.field input,.field select{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:inherit}
+.products{display:grid;gap:8px}
+.product{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.product:last-child{border-bottom:0}
+.product b{display:block}
+.step{display:flex;align-items:center;gap:9px}
+.step button{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:1.3rem;cursor:pointer;color:inherit}
+.step button[data-a]{background:var(--green);border-color:var(--green);color:#f3efe0}
+.qty{min-width:1.4em;text-align:center;font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.action{font:650 .95rem system-ui;border-radius:999px;padding:11px 16px;border:1px solid var(--green);background:var(--green);color:white;cursor:pointer}
+button.secondary{background:#fff;color:var(--green)}
+button.danger{border-color:var(--red);background:var(--red)}
+button.wa{border-color:#1f8f4e;background:#1f8f4e}
+button:disabled{opacity:.45;cursor:default}
+.total{font:400 1.7rem Georgia,serif;font-variant-numeric:tabular-nums;color:#f3efe0}
+.sticky{background:var(--green);color:#f3efe0;border-radius:12px;padding:14px;margin-top:10px;position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.sale{border-top:1px solid var(--line);padding:12px 0}
+.sale:first-child{border-top:0}
+.sale-head strong,.close-summary strong{white-space:nowrap}
+.sale-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.sale ul{margin:8px 0;padding-left:20px;color:var(--muted);font-size:.9rem}
+.badge{font-size:.76rem;font-weight:700;border-radius:999px;background:#e8eddf;padding:4px 8px;color:var(--green)}
+.badge.rev{background:#f7e5e2;color:#9b3025}
+.badge.fiado{background:#f4eddb;color:#6b4e12}
+.notice{padding:11px 12px;border-radius:9px;background:#f4eddb;color:#5d4a21;font-size:.9rem;margin:10px 0 0}
+.error{color:var(--red);font-weight:600;font-size:.9rem;margin:6px 0 0}
+dialog{max-width:440px;width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;border:0;border-radius:16px;padding:20px;box-shadow:0 12px 40px #0005;color:#1d2a22}
+dialog::backdrop{background:#0a140e99}
+dialog h2{font:400 1.4rem Georgia,serif;margin:0 0 10px;color:var(--green)}
+.close-summary{display:grid;gap:7px;margin:10px 0}
+.close-summary hr{border:0;border-top:1px solid var(--line);width:100%;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-block;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font-weight:600;font-size:.92rem;cursor:pointer;background:#fff}
+.chip input:checked+span{background:var(--green);border-color:var(--green);color:#fff}
+.chip input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:#fbfaf5}
+.box .field{margin:8px 0 0}
+.change{font-size:1.15rem;font-weight:700;margin-top:8px;font-variant-numeric:tabular-nums}
+.acerto{background:var(--green);color:#f3efe0;border-radius:12px;padding:14px 16px;display:grid;gap:6px}.acerto .row span{opacity:.9}.acerto .lbl{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#e9d6a6;font-weight:700}.acerto .val{font:400 clamp(2.2rem,11vw,3rem)/1.05 Georgia,serif;font-variant-numeric:tabular-nums;color:#fff}.acerto hr{border:0;border-top:1px solid #f3efe040;width:100%;margin:4px 0}.acerto .pos{color:#9fe0b4}.acerto .neg{color:#ffb4a8}
+.pos{color:#1f6b3f}.neg{color:var(--red)}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px}
+</style>
+</head>
+<body>
+<header><small>Novena</small><h1>Santa Luzia</h1><p>Caixa de vendas</p></header>
+<main class="wrap">
+  <section class="panel" id="status-panel">
+    <h2 id="status-title">Caixa fechado</h2>
+    <div id="open-area">
+      <p class="muted">Abra o caixa no começo da noite. Cada abertura começa um dia novo neste aparelho.</p>
+      <label class="field">Responsável / nome do caixa<input id="operator" maxlength="40" placeholder="Ex.: Wagner – barraca do pastel" autocomplete="off"></label>
+      <label class="field">Valor inicial em dinheiro (fundo de troco)<input id="opening" inputmode="decimal" type="number" min="0" step="0.01" value="0"></label>
+      <button class="action" id="open-register">Abrir caixa</button>
+    </div>
+    <div id="active-area" hidden>
+      <div class="row"><span class="muted"><span id="operator-label"></span>Aberto em <span id="opened-at"></span></span><span class="badge">ABERTO</span></div>
+      <div class="row" style="margin-top:10px"><span>Dinheiro esperado na gaveta</span><strong class="big" id="cash-balance">R$ 0,00</strong></div>
+      <p class="muted">Fundo inicial + vendas em dinheiro − estornos em dinheiro − sangrias</p>
+      <div class="row"><span>Total vendido até agora</span><strong id="sales-so-far">R$ 0,00</strong></div>
+      <div class="actions"><button class="action secondary" id="withdrawal">Registrar sangria</button><button class="action danger" id="close-register">Finalizar caixa</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="closed-panel" hidden>
+    <h2>Fechamento do caixa</h2>
+    <div class="actions" style="margin:0 0 6px"><button class="action wa" id="share-wa">Enviar pelo WhatsApp</button><button class="action secondary" id="share-other">Compartilhar…</button><button class="action secondary" id="share-copy">Copiar texto</button></div>
+    <p class="muted" id="share-status" hidden></p>
+    <div id="closed-summary"></div>
+  </section>
+
+  <section class="panel" id="sale-panel">
+    <h2>Nova venda</h2>
+    <div class="products" id="products"></div>
+    <p class="notice" id="sale-notice" hidden>Abra o caixa para começar a registrar vendas.</p>
+    <div class="sticky row"><div><span class="muted" style="color:#e3e8dc">Total desta venda</span><div class="total" id="cart-total">R$ 0,00</div></div><button class="action" id="finish-sale" disabled style="background:#d9ad55;border-color:#d9ad55;color:#1d2a22">Registrar venda</button></div>
+  </section>
+
+  <section class="panel"><div class="row"><h2 style="margin:0">Movimentações</h2><span class="badge" id="movement-count">0</span></div><div id="history"></div></section>
+  <footer>Os registros ficam salvos só neste aparelho. Ao abrir um novo caixa, o dia anterior é apagado.</footer>
+</main>
+
+<dialog id="confirm-dialog"><form method="dialog" id="dialog-form" novalidate><h2 id="dialog-title">Confirmar</h2><div id="dialog-body"></div><p class="error" id="dialog-error" hidden></p><div class="actions"><button type="button" class="action secondary" id="cancel-dialog">Voltar</button><button type="submit" class="action" id="accept-dialog">Confirmar</button></div></form></dialog>
+
+<script>
+(()=>{
+'use strict';
+const PRODUCTS=[{id:'pastel',name:'Pastel',price:9},{id:'refri',name:'Refrigerante',price:7},{id:'agua',name:'Água',price:4},{id:'calabresa',name:'Lanche de calabresa',price:15}];
+const METHODS=[['dinheiro','Dinheiro'],['debito','Cartão de débito'],['credito','Cartão de crédito'],['pix','Pix'],['fiado','Fiado']];
+const KEY='santa-luzia-caixa-v1';
+
+const r2=n=>Math.round((Number(n)||0)*100)/100;
+const money=n=>{const v=r2(n);return (v<0?'− ':'')+'R$ '+Math.abs(v).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
+const dt=s=>new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const parseMoney=v=>Math.max(0,r2(String(v).replace(',','.')));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cleanName=s=>String(s||'').replace(/\s+/g,' ').trim();
+const nameKey=s=>cleanName(s).toLocaleLowerCase('pt-BR');
+const methodName=k=>(METHODS.find(x=>x[0]===k)||METHODS[0])[1];
+const uid=()=>Date.now()+'-'+Math.random().toString(36).slice(2,8);
+const $=id=>document.getElementById(id);
+
+let db; try{db=JSON.parse(localStorage.getItem(KEY)||'{"registers":[]}')}catch{db={registers:[]}}
+if(!db||!Array.isArray(db.registers))db={registers:[]};
+let cart=Object.fromEntries(PRODUCTS.map(p=>[p.id,0]));
+let pending=null;
+
+const active=()=>db.registers.find(r=>!r.closedAt);
+const lastClosed=()=>db.registers.filter(r=>r.closedAt).at(-1);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch{alert('Não foi possível salvar no aparelho. Libere espaço no navegador e tente novamente.');return false}};
+const entryMethod=e=>e.payment||'dinheiro';
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+function sums(r){
+  const payments=Object.fromEntries(METHODS.map(([k])=>[k,0]));
+  const products=Object.fromEntries(PRODUCTS.map(p=>[p.id,{name:p.name,qty:0,total:0}]));
+  const fiado={};
+  let withdrawals=0,salesCount=0,revCount=0,revTotal=0,cashGross=0,cashRev=0;
+  for(const e of r.entries){
+    if(e.type==='withdrawal'){withdrawals+=Math.abs(e.amount);continue}
+    const sign=e.type==='reversal'?-1:1;
+    const m=entryMethod(e),amt=Math.abs(e.amount);
+    if(sign>0)salesCount++;else{revCount++;revTotal+=amt}
+    payments[m]=(payments[m]||0)+sign*amt;
+    if(m==='dinheiro'){if(sign>0)cashGross+=amt;else cashRev+=amt}
+    if(m==='fiado'){const k=nameKey(e.customer)||'(sem nome)';fiado[k]=fiado[k]||{name:cleanName(e.customer)||'(sem nome)',total:0,count:0};fiado[k].total+=sign*amt;fiado[k].count+=sign}
+    for(const line of e.lines||[]){if(!products[line.id])products[line.id]={name:line.name,qty:0,total:0};products[line.id].qty+=sign*line.qty;products[line.id].total+=sign*line.qty*line.price}
+  }
+  for(const k in payments)payments[k]=r2(payments[k]);
+  const sales=r2(Object.values(payments).reduce((a,b)=>a+b,0));
+  const received=r2(sales-payments.fiado);
+  const acerto=r2(r.opening+cashGross-cashRev);
+  const cashExpected=r2(acerto-withdrawals);
+  const fiadoList=Object.values(fiado).filter(x=>r2(x.total)!==0).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  return{payments,products,withdrawals:r2(withdrawals),sales,received,cashExpected,fiadoList,salesCount,revCount,revTotal:r2(revTotal),cashGross:r2(cashGross),cashRev:r2(cashRev),acerto};
+}
+function fiadoNames(r){const m=new Map();for(const e of r.entries)if(e.type==='sale'&&entryMethod(e)==='fiado'&&cleanName(e.customer))m.set(nameKey(e.customer),cleanName(e.customer));return [...m.values()].sort((a,b)=>a.localeCompare(b,'pt-BR'))}
+function eligible(e,r){return e.type==='sale'&&!r.entries.some(x=>x.type==='reversal'&&x.reverses===e.id)}
+
+/* ---------- diálogo ---------- */
+function ask(title,html,ok,{okLabel='Confirmar',onOpen,danger=false}={}){
+  $('dialog-title').textContent=title;$('dialog-body').innerHTML=html;$('dialog-error').hidden=true;
+  $('accept-dialog').textContent=okLabel;$('accept-dialog').className='action'+(danger?' danger':'');
+  pending=ok;$('confirm-dialog').showModal();if(onOpen)onOpen();
+}
+function dialogError(msg){const el=$('dialog-error');el.textContent=msg;el.hidden=false}
+$('cancel-dialog').onclick=()=>{pending=null;$('confirm-dialog').close()};
+$('confirm-dialog').addEventListener('cancel',()=>{pending=null});
+$('dialog-form').onsubmit=ev=>{ev.preventDefault();const fn=pending;if(fn&&fn()===false)return;pending=null;$('confirm-dialog').close()};
+
+/* ---------- produtos e carrinho ---------- */
+function renderProducts(){
+  const root=$('products');root.innerHTML='';
+  for(const p of PRODUCTS){const row=document.createElement('div');row.className='product';row.innerHTML='<div><b>'+esc(p.name)+'</b><span class="muted">'+money(p.price)+'</span></div><div class="step"><button type="button" aria-label="Diminuir '+esc(p.name)+'" data-d="'+p.id+'">−</button><span class="qty" id="q-'+p.id+'">0</span><button type="button" aria-label="Adicionar '+esc(p.name)+'" data-a="'+p.id+'">+</button></div>';root.append(row)}
+  root.onclick=e=>{const b=e.target.closest('button');if(!b)return;const pid=b.dataset.a||b.dataset.d;if(!pid)return;if(b.dataset.a)cart[pid]++;else cart[pid]=Math.max(0,cart[pid]-1);renderCart()};
+}
+const cartTotal=()=>r2(PRODUCTS.reduce((n,p)=>n+p.price*cart[p.id],0));
+function renderCart(){PRODUCTS.forEach(p=>$('q-'+p.id).textContent=cart[p.id]);const total=cartTotal();$('cart-total').textContent=money(total);$('finish-sale').disabled=!active()||!total;$('sale-notice').hidden=!!active()}
+
+/* ---------- abrir caixa ---------- */
+$('open-register').onclick=()=>{
+  if(active())return;
+  const doOpen=()=>{const r={id:uid(),operator:cleanName($('operator').value),openedAt:new Date().toISOString(),opening:parseMoney($('opening').value),entries:[],closedAt:null};db.registers=[r];if(save()){try{localStorage.setItem(KEY+'-operator',r.operator)}catch{}render();window.scrollTo({top:0})}};
+  const prev=lastClosed();
+  if(prev)ask('Começar novo dia?','<p>O fechamento anterior (encerrado em <strong>'+dt(prev.closedAt)+'</strong>) será <strong>apagado</strong> deste aparelho.</p><p class="muted">Confirme só se ele já foi enviado ao gestor.</p>',doOpen,{okLabel:'Apagar e abrir',danger:true});
+  else doOpen();
+};
+
+/* ---------- venda ---------- */
+$('finish-sale').onclick=()=>{
+  const r=active();if(!r)return;
+  const lines=PRODUCTS.filter(p=>cart[p.id]>0).map(p=>({id:p.id,name:p.name,qty:cart[p.id],price:p.price}));
+  const total=r2(lines.reduce((n,x)=>n+x.qty*x.price,0));if(!total)return;
+  const names=fiadoNames(r);
+  const html='<p>Total: <strong style="font-size:1.2rem">'+money(total)+'</strong></p><ul class="muted" style="margin:4px 0 10px;padding-left:20px">'+lines.map(x=>'<li>'+x.qty+' × '+esc(x.name)+' — '+money(x.qty*x.price)+'</li>').join('')+'</ul>'
+   +'<div class="muted" style="margin-bottom:6px">Forma de pagamento</div><div class="chips" id="pay-chips">'+METHODS.map(([k,n],i)=>'<label class="chip"><input type="radio" name="pay" value="'+k+'"'+(i===0?' checked':'')+'><span>'+n+'</span></label>').join('')+'</div>'
+   +'<div class="box" id="cash-box"><label class="field" style="margin:0">Valor recebido (opcional, para calcular o troco)<input id="cash-received" inputmode="decimal" type="number" min="0" step="0.01" placeholder="'+total.toFixed(2).replace('.',',')+'"></label><div class="change" id="cash-change"></div></div>'
+   +'<div class="box" id="fiado-box" hidden><div class="muted" style="margin-bottom:6px">Quem está comprando fiado?</div>'
+   +(names.length?'<div class="chips" id="fiado-chips">'+names.map(n=>'<label class="chip"><input type="radio" name="fiado-name" value="'+esc(n)+'"><span>'+esc(n)+'</span></label>').join('')+'</div>':'<p class="muted" style="margin:0">Nenhum fiado ainda hoje.</p>')
+   +'<label class="field">Cadastrar novo nome<input id="fiado-new" maxlength="50" autocomplete="off" placeholder="Nome de quem vai pagar depois"></label></div>';
+  const getPay=()=>document.querySelector('input[name="pay"]:checked').value;
+  ask('Registrar venda',html,()=>{
+    const payment=getPay();const entry={id:uid(),type:'sale',payment,amount:total,lines,at:new Date().toISOString()};
+    if(payment==='dinheiro'){const v=$('cash-received').value;if(v!==''){const rec=parseMoney(v);if(rec<total){dialogError('O valor recebido é menor que o total da venda.');return false}entry.received=rec;entry.change=r2(rec-total)}}
+    if(payment==='fiado'){const typed=cleanName($('fiado-new').value);const picked=document.querySelector('input[name="fiado-name"]:checked');const name=typed||(picked?picked.value:'');if(!name){dialogError('Escolha um nome da lista ou cadastre um novo.');return false}const existing=names.find(n=>nameKey(n)===nameKey(name));entry.customer=existing||name}
+    r.entries.push(entry);
+    if(!save()){r.entries.pop();return false}
+    cart=Object.fromEntries(PRODUCTS.map(p=>[p.id,0]));render();
+  },{okLabel:'Registrar',onOpen:()=>{
+    const update=()=>{const p=getPay();$('cash-box').hidden=p!=='dinheiro';$('fiado-box').hidden=p!=='fiado';$('dialog-error').hidden=true};
+    $('pay-chips').onchange=update;update();
+    $('cash-received').oninput=()=>{const v=$('cash-received').value,el=$('cash-change');if(v===''){el.textContent='';return}const d=r2(parseMoney(v)-total);el.className='change '+(d<0?'neg':'pos');el.textContent=d<0?'Faltam '+money(-d):'Troco: '+money(d)};
+    const fc=$('fiado-chips');if(fc)fc.onchange=()=>{$('fiado-new').value='';$('dialog-error').hidden=true};
+    $('fiado-new').oninput=()=>{if($('fiado-new').value)document.querySelectorAll('input[name="fiado-name"]').forEach(i=>i.checked=false)};
+  }});
+};
+
+/* ---------- estorno ---------- */
+function reverse(r,e){
+  const who=entryMethod(e)==='fiado'?' (fiado de <strong>'+esc(e.customer)+'</strong>)':'';
+  ask('Confirmar estorno','<p>Estornar a venda de <strong>'+money(e.amount)+'</strong>, paga em '+methodName(entryMethod(e))+who+'?</p><p class="muted">O valor sai da forma de pagamento original'+(entryMethod(e)==='dinheiro'?' e do dinheiro esperado na gaveta':'')+'.</p>',()=>{
+    r.entries.push({id:uid(),type:'reversal',payment:entryMethod(e),customer:e.customer,amount:-Math.abs(e.amount),reverses:e.id,lines:e.lines,at:new Date().toISOString()});save();render();
+  },{okLabel:'Estornar',danger:true});
+}
+
+/* ---------- sangria ---------- */
+$('withdrawal').onclick=()=>{
+  const r=active();if(!r)return;const avail=sums(r).cashExpected;
+  ask('Registrar sangria','<p>Sangria é a retirada de dinheiro da gaveta (ex.: entregar para a tesouraria).</p><p class="muted">Disponível na gaveta: <strong>'+money(avail)+'</strong></p><label class="field">Valor da sangria<input id="withdrawal-value" inputmode="decimal" type="number" min="0.01" step="0.01"></label><label class="field">Observação (opcional)<input id="withdrawal-note" maxlength="100" placeholder="Ex.: entregue ao tesoureiro"></label>',()=>{
+    const value=parseMoney($('withdrawal-value').value);
+    if(!value){dialogError('Informe um valor maior que zero.');return false}
+    if(value>avail){dialogError('Valor maior que o dinheiro esperado na gaveta ('+money(avail)+').');return false}
+    r.entries.push({id:uid(),type:'withdrawal',amount:-value,note:$('withdrawal-note').value.trim(),at:new Date().toISOString()});save();render();
+  },{okLabel:'Registrar',onOpen:()=>$('withdrawal-value').focus()});
+};
+
+/* ---------- relatório ---------- */
+function report(r,counted){
+  const s=sums(r);const line=(l,v,strong)=>'<div class="row"><span>'+(strong?'<strong>'+l+'</strong>':l)+'</span><strong>'+v+'</strong></div>';
+  let h='<div class="close-summary">';
+  const c=counted!==undefined?counted:r.counted;
+  h+='<div class="acerto"><div class="lbl">Acerto em dinheiro do caixa</div><div class="val">'+money(s.acerto)+'</div><hr>'
+    +line('Abertura de caixa',money(r.opening))+line('Vendas em dinheiro','+ '+money(s.cashGross))+line('Estornos em dinheiro','− '+money(s.cashRev))
+    +(s.withdrawals?'<hr>'+line('Já entregue em sangrias','− '+money(s.withdrawals))+line('Deve estar na gaveta',money(s.cashExpected),true):'');
+  if(c!=null){const d=r2(c-s.cashExpected);h+='<hr>'+line('Dinheiro contado na gaveta',money(c))+'<div class="row"><strong>Diferença</strong><strong class="'+(d<0?'neg':'pos')+'">'+(d===0?'Confere':(d>0?'Sobra ':'Falta ')+money(Math.abs(d)))+'</strong></div>'}
+  h+='</div>';
+  h+='<h3>Produtos vendidos</h3>';
+  const sold=Object.values(s.products).filter(p=>p.qty);
+  h+=sold.length?sold.map(p=>line(esc(p.name)+' · '+p.qty+' un.',money(p.total))).join(''):'<p class="muted" style="margin:0">Nenhum produto vendido.</p>';
+  h+='<hr><h3>Formas de pagamento</h3>'+METHODS.map(([k,n])=>line(n,money(s.payments[k]))).join('');
+  h+=line('Total de vendas',money(s.sales),true);
+  h+='<p class="muted" style="margin:0">'+s.salesCount+' venda(s) registrada(s)'+(s.revCount?' · '+s.revCount+' estorno(s) de '+money(s.revTotal)+' já descontados':'')+'</p>';
+  h+='<hr><h3>Fiado — a receber</h3>';
+  h+=s.fiadoList.length?s.fiadoList.map(f=>line(esc(f.name)+(f.count>1?' · '+f.count+' compras':''),money(f.total))).join('')+line('Total fiado',money(s.payments.fiado),true):'<p class="muted" style="margin:0">Nenhum fiado.</p>';
+  return h+'</div>';
+}
+function reportText(r){
+  const s=sums(r);const L=[];
+  L.push('*Novena de Santa Luzia — Fechamento de caixa*');
+  if(r.operator)L.push('Caixa: '+r.operator);
+  L.push('Abertura: '+dt(r.openedAt));if(r.closedAt)L.push('Fechamento: '+dt(r.closedAt));
+  L.push('','💵 *ACERTO EM DINHEIRO: '+money(s.acerto)+'*','Abertura de caixa: '+money(r.opening),'Vendas em dinheiro: + '+money(s.cashGross),'Estornos em dinheiro: − '+money(s.cashRev));
+  if(s.withdrawals)L.push('Já entregue em sangrias: − '+money(s.withdrawals),'Deve estar na gaveta: '+money(s.cashExpected));
+  if(r.counted!=null){const d=r2(r.counted-s.cashExpected);L.push('Dinheiro contado na gaveta: '+money(r.counted),'Diferença: '+(d===0?'confere':(d>0?'sobra de ':'falta de ')+money(Math.abs(d))))}
+  L.push('','*Produtos vendidos*');
+  const sold=Object.values(s.products).filter(p=>p.qty);
+  if(sold.length)sold.forEach(p=>L.push(p.name+': '+p.qty+' un. — '+money(p.total)));else L.push('Nenhum produto vendido');
+  L.push('','*Formas de pagamento*');METHODS.forEach(([k,n])=>L.push(n+': '+money(s.payments[k])));
+  L.push('*Total de vendas: '+money(s.sales)+'*');
+  L.push(s.salesCount+' venda(s) registrada(s)'+(s.revCount?' · '+s.revCount+' estorno(s) de '+money(s.revTotal)+' já descontados':''));
+  L.push('','*Fiado — a receber*');
+  if(s.fiadoList.length){s.fiadoList.forEach(f=>L.push(f.name+': '+money(f.total)+(f.count>1?' ('+f.count+' compras)':'')));L.push('Total fiado: '+money(s.payments.fiado))}else L.push('Nenhum fiado');
+  const sg=r.entries.filter(e=>e.type==='withdrawal');
+  if(sg.length){L.push('','*Sangrias*');sg.forEach(e=>L.push(dt(e.at)+' — '+money(Math.abs(e.amount))+(e.note?' ('+e.note+')':'')))}
+  return L.join('\n');
+}
+
+/* ---------- fechar caixa ---------- */
+$('close-register').onclick=()=>{
+  const r=active();if(!r)return;const expected=sums(r).cashExpected;
+  ask('Finalizar caixa','<p>Conte o dinheiro da gaveta e confira o resumo:</p><label class="field">Dinheiro contado na gaveta<input id="counted" inputmode="decimal" type="number" min="0" step="0.01" placeholder="Esperado: '+expected.toFixed(2).replace('.',',')+'"></label><div id="close-report">'+report(r,null)+'</div><p class="muted">Depois de finalizar não é possível lançar mais vendas neste caixa.</p>',()=>{
+    const v=$('counted').value;if(v===''){dialogError('Informe o dinheiro contado na gaveta (pode ser 0).');return false}
+    r.counted=parseMoney(v);r.closedAt=new Date().toISOString();save();render();
+    setTimeout(()=>$('closed-panel').scrollIntoView({behavior:'smooth',block:'start'}),50);
+  },{okLabel:'Finalizar',danger:true,onOpen:()=>{$('counted').oninput=()=>{const v=$('counted').value;$('close-report').innerHTML=report(r,v===''?null:parseMoney(v))}}});
+};
+
+/* ---------- compartilhar ---------- */
+function shareStatus(msg){const el=$('share-status');el.textContent=msg;el.hidden=false}
+$('share-wa').onclick=()=>{const r=lastClosed();if(!r)return;location.href='whatsapp://send?text='+encodeURIComponent(reportText(r));setTimeout(()=>{if(document.visibilityState==='visible')shareStatus('Se o WhatsApp não abriu, use “Compartilhar…” ou “Copiar texto”.')},1500)};
+$('share-other').onclick=async()=>{const r=lastClosed();if(!r)return;const text=reportText(r);if(navigator.share){try{await navigator.share({title:'Fechamento de caixa',text})}catch(e){}}else{window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')}};
+$('share-copy').onclick=async()=>{const r=lastClosed();if(!r)return;const text=reportText(r);try{await navigator.clipboard.writeText(text);shareStatus('Texto copiado. Cole no WhatsApp do gestor.')}catch{const ta=document.createElement('textarea');ta.value=text;document.body.append(ta);ta.select();try{document.execCommand('copy');shareStatus('Texto copiado.')}catch{shareStatus('Não foi possível copiar.')}ta.remove()}};
+
+/* ---------- render ---------- */
+function render(){
+  const r=active();
+  $('open-area').hidden=!!r;$('active-area').hidden=!r;$('status-title').textContent=r?'Caixa aberto':'Caixa fechado';
+  if(r){const s=sums(r);$('opened-at').textContent=dt(r.openedAt);$('operator-label').textContent=r.operator?r.operator+' · ':'';$('cash-balance').textContent=money(s.cashExpected);$('sales-so-far').textContent=money(s.sales)}
+  renderCart();
+  const source=r||lastClosed();const entries=source?source.entries:[];
+  $('movement-count').textContent=entries.length+' '+(entries.length===1?'movimentação':'movimentações');
+  const history=$('history');history.innerHTML=entries.length?'':'<p class="muted">As vendas, os estornos e as sangrias aparecerão aqui.</p>';
+  for(const e of [...entries].reverse()){
+    const item=document.createElement('article');item.className='sale';
+    const isRev=e.type==='reversal',isOut=e.type==='withdrawal',m=entryMethod(e);
+    const reversed=e.type==='sale'&&!eligible(e,source);
+    const label=isOut?'SANGRIA':isRev?'ESTORNO':'VENDA';
+    const amount=isOut||isRev?'− '+money(Math.abs(e.amount)):money(e.amount);
+    const method=!isOut?' · '+methodName(m)+(m==='fiado'&&e.customer?' — '+esc(e.customer):''):'';
+    const change=e.change?'<p class="muted" style="margin:4px 0 0">Recebido '+money(e.received)+' · troco '+money(e.change)+'</p>':'';
+    item.innerHTML='<div class="sale-head"><div><span class="badge '+((isRev||isOut)?'rev':(m==='fiado'?'fiado':''))+'">'+label+'</span> <span class="muted">'+dt(e.at)+method+'</span></div><strong style="color:'+(isRev||isOut?'#a6382a':'inherit')+'">'+amount+'</strong></div>'
+      +(e.lines?.length?'<ul>'+e.lines.map(x=>'<li>'+x.qty+' × '+esc(x.name)+'</li>').join('')+'</ul>':'')+change
+      +(e.note?'<p class="muted">'+esc(e.note)+'</p>':'')
+      +(e.type==='sale'&&r?'<button class="action secondary reverse" data-id="'+e.id+'" '+(reversed?'disabled':'')+'>'+(reversed?'Estornada':'Estornar venda')+'</button>':isRev?'<p class="muted">Estorno de venda anterior.</p>':'');
+    history.append(item);
+  }
+  history.onclick=ev=>{const b=ev.target.closest('.reverse');if(b&&r){const entry=r.entries.find(x=>x.id===b.dataset.id);if(entry&&eligible(entry,r))reverse(r,entry)}};
+  const closed=!r&&lastClosed();
+  $('closed-panel').hidden=!closed;$('sale-panel').hidden=!!closed;
+  if(closed){$('share-status').hidden=true;$('closed-summary').innerHTML='<div class="row"><span>'+(closed.operator?esc(closed.operator)+' · ':'')+'Encerrado em</span><strong>'+dt(closed.closedAt)+'</strong></div>'+report(closed)}
+}
+try{$('operator').value=localStorage.getItem(KEY+'-operator')||''}catch{}
+renderProducts();render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
